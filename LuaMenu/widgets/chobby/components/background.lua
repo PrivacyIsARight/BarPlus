@@ -239,6 +239,10 @@ local AB_BLOBS = {
 }
 local AB_BLOB_COUNT = #AB_BLOBS
 
+local mathCos = math.cos
+local mathSin = math.sin
+local mathMin = math.min
+
 local function AB_Sample(x, y, baseR, baseG, baseB, bx, by, brad)
 	local r, g, b = baseR, baseG, baseB
 	for i = 1, AB_BLOB_COUNT do
@@ -298,35 +302,70 @@ function AnimatedBackground:DrawControl(control)
 	if mx then px = (mx / w - 0.5) * -0.04 end
 	if my then py = (my / h - 0.5) * -0.04 end
 
-	local minDim = math.min(w, h)
-	local bx, by, brad = {}, {}, {}
+	local minDim = mathMin(w, h)
+	local bx, by, brad = self._bx, self._by, self._brad
+	if not bx then
+		bx, by, brad = {}, {}, {}
+		self._bx, self._by, self._brad = bx, by, brad
+	end
 	for i = 1, AB_BLOB_COUNT do
 		local bl = AB_BLOBS[i]
 		local a = t * bl.sp + bl.ph
-		bx[i] = (0.5 + bl.ox + bl.sx * math.cos(a) + px) * w
-		by[i] = (0.5 + bl.oy + bl.sy * math.sin(a) + py) * h
+		bx[i] = (0.5 + bl.ox + bl.sx * mathCos(a) + px) * w
+		by[i] = (0.5 + bl.oy + bl.sy * mathSin(a) + py) * h
 		brad[i] = bl.rad * minDim
 	end
 
-	local cw, ch = w / AB_GRID_W, h / AB_GRID_H
+	-- Precompute per-vertex colors (shared vertices sampled once, not 6x).
+	local cols = self._cols
+	if not cols then
+		cols = {}
+		for iy = 0, AB_GRID_H do
+			local row = {}
+			for ix = 0, AB_GRID_W do
+				row[ix] = {0, 0, 0}
+			end
+			cols[iy] = row
+		end
+		self._cols = cols
+	end
 
-	gl.Color(1, 1, 1, 1)
+	local cw, ch = w / AB_GRID_W, h / AB_GRID_H
+	for iy = 0, AB_GRID_H do
+		local y = iy * ch
+		local n = iy / AB_GRID_H
+		local br = 0.050 + (0.012 - 0.050) * n
+		local bg = 0.062 + (0.016 - 0.062) * n
+		local bb = 0.110 + (0.030 - 0.110) * n
+		local row = cols[iy]
+		for ix = 0, AB_GRID_W do
+			local r, g, b = AB_Sample(ix * cw, y, br, bg, bb, bx, by, brad)
+			local c = row[ix]
+			c[1], c[2], c[3] = r * bright, g * bright, b * bright
+		end
+	end
+
+	local glColor = gl.Color
+	local glVertex = gl.Vertex
+	glColor(1, 1, 1, 1)
 	gl.BeginEnd(GL.TRIANGLES, function()
 		for iy = 0, AB_GRID_H - 1 do
 			local y0, y1 = iy * ch, (iy + 1) * ch
-			local n0, n1 = iy / AB_GRID_H, (iy + 1) / AB_GRID_H
-			local r0, g0, b0 = 0.050 + (0.012 - 0.050) * n0, 0.062 + (0.016 - 0.062) * n0, 0.110 + (0.030 - 0.110) * n0
-			local r1, g1, b1 = 0.050 + (0.012 - 0.050) * n1, 0.062 + (0.016 - 0.062) * n1, 0.110 + (0.030 - 0.110) * n1
+			local row0, row1 = cols[iy], cols[iy + 1]
 			for ix = 0, AB_GRID_W - 1 do
 				local x0, x1 = ix * cw, (ix + 1) * cw
-				local r, g, b
-				r, g, b = AB_Sample(x0, y0, r0, g0, b0, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x0, y0, 0)
-				r, g, b = AB_Sample(x0, y1, r1, g1, b1, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x0, y1, 0)
-				r, g, b = AB_Sample(x1, y1, r1, g1, b1, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x1, y1, 0)
+				local c00 = row0[ix]
+				local c01 = row1[ix]
+				local c11 = row1[ix + 1]
+				local c10 = row0[ix + 1]
 
-				r, g, b = AB_Sample(x0, y0, r0, g0, b0, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x0, y0, 0)
-				r, g, b = AB_Sample(x1, y1, r1, g1, b1, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x1, y1, 0)
-				r, g, b = AB_Sample(x1, y0, r0, g0, b0, bx, by, brad); gl.Color(r * bright, g * bright, b * bright, 1); gl.Vertex(x1, y0, 0)
+				glColor(c00[1], c00[2], c00[3], 1); glVertex(x0, y0, 0)
+				glColor(c01[1], c01[2], c01[3], 1); glVertex(x0, y1, 0)
+				glColor(c11[1], c11[2], c11[3], 1); glVertex(x1, y1, 0)
+
+				glColor(c00[1], c00[2], c00[3], 1); glVertex(x0, y0, 0)
+				glColor(c11[1], c11[2], c11[3], 1); glVertex(x1, y1, 0)
+				glColor(c10[1], c10[2], c10[3], 1); glVertex(x1, y0, 0)
 			end
 		end
 	end)
