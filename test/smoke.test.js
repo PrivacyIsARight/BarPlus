@@ -121,7 +121,7 @@ test('build/make_package_json.js stamps the package correctly', () => {
 	const title = JSON.parse(configSrc).title;
 	assert.equal(pkg.name, title.replace(/ /g, '-'));
 	assert.equal(pkg.build.artifactName, `${title}-\${version}.\${ext}`);
-	assert.ok(pkg.version.match(/^1\.500\.0-/) , `unexpected version: ${pkg.version}`);
+	assert.equal(pkg.version, '1.500.0');
 	assert.equal(pkg.repository, 'github:Owner/Repo');
 	assert.deepEqual(pkg.build.publish, [{
 		provider: 'github',

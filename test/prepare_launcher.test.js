@@ -135,7 +135,7 @@ test('prepare does not change anything when patches are already applied', () => 
 
 test('prepare stamps the package with the BarPlus identity', () => {
 	const pkg = JSON.parse(read('package.json'));
-	assert.equal(pkg.version.match(/^1\.500\.0-/) ? true : false, true);
+	assert.equal(pkg.version, '1.500.0');
 	assert.equal(pkg.repository, 'github:Owner/Repo');
 	assert.deepEqual(pkg.build.publish[0], { provider: 'github', owner: 'Owner', repo: 'Repo', releaseType: 'release' });
 });

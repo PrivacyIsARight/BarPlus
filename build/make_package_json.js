@@ -16,8 +16,9 @@ function createPackagejson (packageJson, configJson, repoFullName, version) {
 	// eslint-disable-next-line no-template-curly-in-string
 	packageTemplate.build.artifactName = config.title + '-${version}.${ext}';
 
-	const uniqueIdentifier = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.substring(0, 7) : Date.now().toString().substring(5);
-	packageTemplate.version = `${version}-${uniqueIdentifier}`;
+	// Use a stable semver version (no prerelease suffix). Electron-updater skips
+	// prerelease-tagged versions by default, which prevented self-update.
+	packageTemplate.version = `${version}`;
 
 	const [owner, repo] = repoFullName.split('/');
 	packageTemplate.repository = `github:${repoFullName}`;
