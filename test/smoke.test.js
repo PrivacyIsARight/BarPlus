@@ -105,6 +105,16 @@ test('modinfo.lua exposes the $VERSION placeholder for the pack step', () => {
 	assert.ok(/version\s*=\s*'\$VERSION'/.test(modinfo), 'modinfo.lua version is not \$VERSION');
 });
 
+test('dev-lobby setups point at the local staged menu archive', () => {
+	const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+	const devSetups = config.setups.filter((s) => s.package.id.startsWith('dev-lobby-'));
+	assert.ok(devSetups.length > 0, 'no dev-lobby setups found');
+	for (const setup of devSetups) {
+		assert.deepEqual(setup.launch.start_args, ['--menu', 'BYAR Chobby local'], `${setup.package.id}: dev-lobby must target local menu`);
+		assert.equal(setup.no_downloads, true, `${setup.package.id}: dev-lobby should not auto-download`);
+	}
+});
+
 test('build/make_package_json.js stamps the package correctly', () => {
 	const configSrc = fs.readFileSync(CONFIG_PATH, 'utf8');
 	fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ build: {} }, null, 2));
