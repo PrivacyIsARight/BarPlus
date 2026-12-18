@@ -118,7 +118,8 @@ jobs:
         run: |
           FULL_COUNT=$(git rev-list --count HEAD)
           SHA7=${GITHUB_SHA:0:7}
-          echo "VERSION=1.$FULL_COUNT.0-$SHA7" >> "$GITHUB_ENV"
+          # Stable semver (no prerelease suffix) so electron-updater will offer it.
+          echo "VERSION=1.$FULL_COUNT.0" >> "$GITHUB_ENV"
           echo "TAG=v1.$FULL_COUNT.0-$SHA7" >> "$GITHUB_ENV"
 
       - name: Download launcher artifacts
