@@ -12,7 +12,7 @@ const DIST_CFG = path.join(REPO_ROOT, 'dist_cfg');
 const PATCH_DIR = path.join(REPO_ROOT, 'build', 'patches');
 
 const UPSTREAM_URL = 'https://gitlab.com/TorGibson/beyond-bar-launcher.git';
-const UPSTREAM_REF = process.env.BBL_REF || 'v0.1.1';
+const UPSTREAM_REF = process.env.BBL_REF || 'v0.3.3';
 
 function run(cmd, args, cwd) {
 	const result = spawnSync(cmd, args, { cwd, stdio: 'inherit' });
