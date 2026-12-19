@@ -242,31 +242,19 @@ local AB_BLOB_COUNT = #AB_BLOBS
 local mathCos = math.cos
 local mathSin = math.sin
 local mathMin = math.min
-
-local function AB_Sample(x, y, baseR, baseG, baseB, bx, by, brad)
-	local r, g, b = baseR, baseG, baseB
-	for i = 1, AB_BLOB_COUNT do
-		local dx = (x - bx[i]) / brad[i]
-		local dy = (y - by[i]) / brad[i]
-		local d2 = dx * dx + dy * dy
-		if d2 < 1 then
-			local f = 1 - d2
-			f = f * f
-			local bl = AB_BLOBS[i]
-			r = r + f * bl.r
-			g = g + f * bl.g
-			b = b + f * bl.b
-		end
-	end
-	if r > 1 then r = 1 end
-	if g > 1 then g = 1 end
-	if b > 1 then b = 1 end
-	return r, g, b
-end
+local glColor = gl.Color
+local glVertex = gl.Vertex
+local glBeginEnd = gl.BeginEnd
+local glRect = gl.Rect
+local GL_TRIANGLES = GL.TRIANGLES
+local spGetTimer = Spring.GetTimer
+local spDiffTimers = Spring.DiffTimers
+local spGetMouseState = Spring.GetMouseState
+local spGetViewSizes = Spring.GetViewSizes
 
 function AnimatedBackground:init(alphaSettingName)
 	self.brightness = 1
-	self.startTime = Spring.GetTimer()
+	self.startTime = spGetTimer()
 
 	local function onConfigurationChange(listener, key, value)
 		if key == alphaSettingName then
@@ -283,72 +271,113 @@ end
 
 function AnimatedBackground:SetAlpha(newAlpha)
 	self.brightness = tonumber(newAlpha) or 1
+	self._dirty = true
 end
 
 function AnimatedBackground:DrawControl(control)
 	local w, h = control.width, control.height
 	if not (w and h) or w <= 0 or h <= 0 then
-		w, h = Spring.GetViewSizes()
+		w, h = spGetViewSizes()
 	end
 	if not (w and h) or w <= 0 or h <= 0 then
 		return
 	end
 
-	local t = Spring.DiffTimers(Spring.GetTimer(), self.startTime)
 	local bright = self.brightness or 1
-
-	local px, py = 0, 0
-	local mx, my = Spring.GetMouseState()
-	if mx then px = (mx / w - 0.5) * -0.04 end
-	if my then py = (my / h - 0.5) * -0.04 end
-
-	local minDim = mathMin(w, h)
-	local bx, by, brad = self._bx, self._by, self._brad
-	if not bx then
-		bx, by, brad = {}, {}, {}
-		self._bx, self._by, self._brad = bx, by, brad
-	end
-	for i = 1, AB_BLOB_COUNT do
-		local bl = AB_BLOBS[i]
-		local a = t * bl.sp + bl.ph
-		bx[i] = (0.5 + bl.ox + bl.sx * mathCos(a) + px) * w
-		by[i] = (0.5 + bl.oy + bl.sy * mathSin(a) + py) * h
-		brad[i] = bl.rad * minDim
+	if bright <= 0 then
+		glColor(0, 0, 0, 1)
+		glRect(0, 0, w, h)
+		return
 	end
 
-	-- Precompute per-vertex colors (shared vertices sampled once, not 6x).
-	local cols = self._cols
-	if not cols then
-		cols = {}
-		for iy = 0, AB_GRID_H do
-			local row = {}
-			for ix = 0, AB_GRID_W do
-				row[ix] = {0, 0, 0}
+	local t = spDiffTimers(spGetTimer(), self.startTime)
+	local lastT = self._lastT
+	local dirty = self._dirty or (self._lw ~= w) or (self._lh ~= h)
+
+	-- Recompute at most ~30fps (or on resize/alpha change). Drawing still happens
+	-- every frame, but the expensive per-vertex sampling is skipped when unchanged.
+	if dirty or (not lastT) or (t - lastT) >= 0.033 then
+		local px, py = 0, 0
+		local mx, my = spGetMouseState()
+		if mx then
+			px = (mx / w - 0.5) * -0.04
+			py = ((my or 0) / h - 0.5) * -0.04
+		end
+
+		local minDim = mathMin(w, h)
+		local bx, by, brad = self._bx, self._by, self._brad
+		if not bx then
+			bx, by, brad = {}, {}, {}
+			self._bx, self._by, self._brad = bx, by, brad
+		end
+		for i = 1, AB_BLOB_COUNT do
+			local bl = AB_BLOBS[i]
+			local a = t * bl.sp + bl.ph
+			bx[i] = (0.5 + bl.ox + bl.sx * mathCos(a) + px) * w
+			by[i] = (0.5 + bl.oy + bl.sy * mathSin(a) + py) * h
+			brad[i] = bl.rad * minDim
+		end
+
+		-- Precompute per-vertex colors (shared vertices sampled once, not 6x).
+		local cols = self._cols
+		if not cols then
+			cols = {}
+			for iy = 0, AB_GRID_H do
+				local row = {}
+				for ix = 0, AB_GRID_W do
+					row[ix] = {0, 0, 0}
+				end
+				cols[iy] = row
 			end
-			cols[iy] = row
+			self._cols = cols
 		end
-		self._cols = cols
+
+		local cw, ch = w / AB_GRID_W, h / AB_GRID_H
+		for iy = 0, AB_GRID_H do
+			local y = iy * ch
+			local n = iy / AB_GRID_H
+			local br = 0.050 + (0.012 - 0.050) * n
+			local bg = 0.062 + (0.016 - 0.062) * n
+			local bb = 0.110 + (0.030 - 0.110) * n
+			local row = cols[iy]
+			for ix = 0, AB_GRID_W do
+				local x = ix * cw
+				local r, g, b = br, bg, bb
+				for i = 1, AB_BLOB_COUNT do
+					local dx = (x - bx[i]) / brad[i]
+					local dy = (y - by[i]) / brad[i]
+					local d2 = dx * dx + dy * dy
+					if d2 < 1 then
+						local f = 1 - d2
+						f = f * f
+						local bl = AB_BLOBS[i]
+						r = r + f * bl.r
+						g = g + f * bl.g
+						b = b + f * bl.b
+					end
+				end
+				if r > 1 then r = 1 end
+				if g > 1 then g = 1 end
+				if b > 1 then b = 1 end
+				local c = row[ix]
+				c[1], c[2], c[3] = r * bright, g * bright, b * bright
+			end
+		end
+
+		self._cw, self._ch = cw, ch
+		self._lastT = t
+		self._lw, self._lh = w, h
+		self._dirty = nil
 	end
 
-	local cw, ch = w / AB_GRID_W, h / AB_GRID_H
-	for iy = 0, AB_GRID_H do
-		local y = iy * ch
-		local n = iy / AB_GRID_H
-		local br = 0.050 + (0.012 - 0.050) * n
-		local bg = 0.062 + (0.016 - 0.062) * n
-		local bb = 0.110 + (0.030 - 0.110) * n
-		local row = cols[iy]
-		for ix = 0, AB_GRID_W do
-			local r, g, b = AB_Sample(ix * cw, y, br, bg, bb, bx, by, brad)
-			local c = row[ix]
-			c[1], c[2], c[3] = r * bright, g * bright, b * bright
-		end
+	local cols = self._cols
+	local cw, ch = self._cw, self._ch
+	if not (cols and cw and ch) then
+		return
 	end
 
-	local glColor = gl.Color
-	local glVertex = gl.Vertex
 	glColor(1, 1, 1, 1)
-	gl.BeginEnd(GL.TRIANGLES, function()
+	glBeginEnd(GL_TRIANGLES, function()
 		for iy = 0, AB_GRID_H - 1 do
 			local y0, y1 = iy * ch, (iy + 1) * ch
 			local row0, row1 = cols[iy], cols[iy + 1]
