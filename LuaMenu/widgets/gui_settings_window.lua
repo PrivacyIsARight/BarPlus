@@ -1546,6 +1546,64 @@ local function GetLobbyTabControls()
 	}
 	offset = offset + ITEM_OFFSET
 
+	children[#children + 1] = Label:New {
+		x = 20,
+		y = offset + TEXT_OFFSET,
+		width = 90,
+		height = 40,
+		valign = "top",
+		align = "left",
+		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
+		caption = "Open Data Folder",
+	}
+	children[#children + 1] = Button:New {
+		x = COMBO_X,
+		y = offset,
+		width = COMBO_WIDTH,
+		height = 30,
+		caption = "Open",
+		classname = "option_button",
+		tooltip = "Opens the Beyond All Reason data folder (games, maps, engine, logs).",
+		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
+		OnClick = {
+			function (obj)
+				if WG.WrapperLoopback and WG.Connector and WG.Connector.writePath then
+					WG.WrapperLoopback.OpenFolder(WG.Connector.writePath)
+				end
+			end
+		}
+	}
+	offset = offset + ITEM_OFFSET
+
+	children[#children + 1] = Label:New {
+		x = 20,
+		y = offset + TEXT_OFFSET,
+		width = 90,
+		height = 40,
+		valign = "top",
+		align = "left",
+		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
+		caption = "Open Logs Folder",
+	}
+	children[#children + 1] = Button:New {
+		x = COMBO_X,
+		y = offset,
+		width = COMBO_WIDTH,
+		height = 30,
+		caption = "Open",
+		classname = "option_button",
+		tooltip = "Opens the launcher logs folder (useful for troubleshooting).",
+		objectOverrideFont = WG.Chobby.Configuration:GetFont(2),
+		OnClick = {
+			function (obj)
+				if WG.WrapperLoopback and WG.Connector and WG.Connector.writePath then
+					WG.WrapperLoopback.OpenFolder(WG.Connector.writePath .. "/launcher-logs")
+				end
+			end
+		}
+	}
+	offset = offset + ITEM_OFFSET
+
 	if Configuration.devMode then
 		local lobbyDevChildren = GetLobbyDevTabControls(offset)
 		for i = 1, #lobbyDevChildren do
