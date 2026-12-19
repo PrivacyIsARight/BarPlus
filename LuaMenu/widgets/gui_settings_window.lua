@@ -1381,7 +1381,7 @@ local function GetLobbyTabControls()
 		end
 
 		Spring.Echo("Changing lobby server:", Configuration:GetServerAddress(), "->", newserveraddress)
-		Configuration.serverAddress = newserveraddress
+		Configuration:SetConfigValue("serverAddress", newserveraddress)
 
 		if WG.LibLobby.lobby then
 			WG.LibLobby.lobby.host = newserveraddress

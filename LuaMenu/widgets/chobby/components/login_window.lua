@@ -312,8 +312,58 @@ function LoginWindow:init(failFunction, cancelText, windowClassname, params)
 	self.cbRememberPassword = add(loginChildren, NewConfigCheckbox(windowHeight - 215, i18n("rememberPassword"), "rememberPassword"))
 	self.cbRememberPasswordRegister = add(registerChildren, NewConfigCheckbox(windowHeight - 215, i18n("rememberPassword"), "rememberPassword"))
 
+	self.txtServer = add(loginChildren, NewTextBox({
+		x = 15, width = 170, y = 140, height = 35,
+		text = "Server:",
+	}))
+
+	local function ApplyServerChange(obj)
+		local newserveraddress = obj.text ~= nil and obj.text:gsub("%s+", "") or ""
+		if newserveraddress == "" then
+			obj:SetText(Configuration:GetServerAddress())
+			return
+		end
+		if newserveraddress == Configuration:GetServerAddress() then
+			return
+		end
+		Spring.Echo("Changing lobby server:", Configuration:GetServerAddress(), "->", newserveraddress)
+		Configuration:SetConfigValue("serverAddress", newserveraddress)
+		if WG.LibLobby and WG.LibLobby.lobby then
+			WG.LibLobby.lobby.host = newserveraddress
+			if WG.LibLobby.lobby:GetConnectionStatus() ~= "offline" then
+				WG.LibLobby.lobby:Disconnect("changed lobby server")
+				if WG.LoginWindowHandler then
+					WG.LoginWindowHandler.TryLogin()
+				end
+			end
+		end
+		obj:SetText(Configuration:GetServerAddress())
+	end
+
+	self.ebServer = add(loginChildren, NewEditBox({
+		x = 135, width = 200, y = 131, height = 35,
+		text = Configuration:GetServerAddress(),
+		hint = "server4.beyondallreason.info",
+		tooltip = "Lobby server address. Press Enter to apply and reconnect. (server4 = live, server5 = integration)",
+		OnKeyPress = {
+			function (obj, key)
+				if IsEnterKey(key) then
+					ApplyServerChange(obj)
+				end
+			end
+		},
+		OnFocusUpdate = {
+			function (obj)
+				if obj.focused then
+					return
+				end
+				ApplyServerChange(obj)
+			end
+		},
+	}))
+
 	self.txtError = add(loginChildren, NewTextBox({
-		x = 15, right = 15, y = 140, height = 400,
+		x = 15, right = 15, y = 175, height = 230,
 		text = "",
 	}))
 
