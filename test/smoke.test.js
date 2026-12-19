@@ -105,6 +105,17 @@ test('modinfo.lua exposes the $VERSION placeholder for the pack step', () => {
 	assert.ok(/version\s*=\s*'\$VERSION'/.test(modinfo), 'modinfo.lua version is not \$VERSION');
 });
 
+test('launch args contain no unresolved $VERSION placeholder', () => {
+	const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+	for (const setup of config.setups) {
+		const args = setup.launch && Array.isArray(setup.launch.start_args) ? setup.launch.start_args : [];
+		for (const arg of args) {
+			assert.equal(typeof arg, 'string');
+			assert.ok(!arg.includes('$VERSION'), `${setup.package.id}: unresolved $VERSION in launch arg: ${arg}`);
+		}
+	}
+});
+
 test('dev-lobby setups point at the local staged menu archive', () => {
 	const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 	const devSetups = config.setups.filter((s) => s.package.id.startsWith('dev-lobby-'));
