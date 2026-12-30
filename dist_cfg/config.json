@@ -28,8 +28,8 @@
             "optional": true
           },
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.07.04/recoil_2026.07.04_amd64-linux.7z",
-            "destination": "engine/recoil_2026.07.04",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-linux.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           },
           {
@@ -46,7 +46,7 @@
           "--menu",
           "BYAR Chobby 3913"
         ],
-        "engine": "recoil_2026.07.04",
+        "engine": "recoil_2026.09.03",
         "springsettings": {
           "RapidTagResolutionOrder": "repos-cdn.beyondallreason.dev;repos.beyondallreason.dev"
         }
@@ -78,8 +78,8 @@
             "optional": true
           },
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.07.04/recoil_2026.07.04_amd64-windows.7z",
-            "destination": "engine/recoil_2026.07.04",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-windows.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           },
           {
@@ -96,7 +96,7 @@
           "--menu",
           "BYAR Chobby 3913"
         ],
-        "engine": "recoil_2026.07.04",
+        "engine": "recoil_2026.09.03",
         "springsettings": {
           "RapidTagResolutionOrder": "repos-cdn.beyondallreason.dev;repos.beyondallreason.dev"
         }
@@ -128,8 +128,8 @@
             "optional": true
           },
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.01/recoil_2026.09.01_amd64-linux.7z",
-            "destination": "engine/recoil_2026.09.01",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-linux.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           },
           {
@@ -146,7 +146,7 @@
           "--menu",
           "BYAR Chobby 3913"
         ],
-        "engine": "recoil_2026.09.01",
+        "engine": "recoil_2026.09.03",
         "springsettings": {
           "RapidTagResolutionOrder": "repos-cdn.beyondallreason.dev;repos.beyondallreason.dev"
         }
@@ -178,8 +178,8 @@
             "optional": true
           },
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.01/recoil_2026.09.01_amd64-windows.7z",
-            "destination": "engine/recoil_2026.09.01",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-windows.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           },
           {
@@ -196,7 +196,7 @@
           "--menu",
           "BYAR Chobby 3913"
         ],
-        "engine": "recoil_2026.09.01",
+        "engine": "recoil_2026.09.03",
         "springsettings": {
           "RapidTagResolutionOrder": "repos-cdn.beyondallreason.dev;repos.beyondallreason.dev"
         }
@@ -218,8 +218,8 @@
       "downloads": {
         "resources": [
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.07.04/recoil_2026.07.04_amd64-linux.7z",
-            "destination": "engine/recoil_2026.07.04",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-linux.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           }
         ]
@@ -232,7 +232,7 @@
           "--menu",
           "BYAR Chobby local"
         ],
-        "engine": "recoil_2026.07.04"
+        "engine": "recoil_2026.09.03"
       }
     },
     {
@@ -250,8 +250,8 @@
       "downloads": {
         "resources": [
           {
-            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.07.04/recoil_2026.07.04_amd64-windows.7z",
-            "destination": "engine/recoil_2026.07.04",
+            "url": "https://github.com/beyond-all-reason/RecoilEngine/releases/download/2026.09.03/recoil_2026.09.03_amd64-windows.7z",
+            "destination": "engine/recoil_2026.09.03",
             "extract": true
           }
         ]
@@ -264,7 +264,7 @@
           "--menu",
           "BYAR Chobby local"
         ],
-        "engine": "recoil_2026.07.04"
+        "engine": "recoil_2026.09.03"
       }
     }
   ],
